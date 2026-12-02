@@ -29,7 +29,7 @@ export function Onboarding({ userId, onDone }: { userId: string; onDone: () => v
   const { status, props } = useFormFlowOnboarding({ entry: "app-welcome", uid: userId, firstRunOnly: true });
   if (status === "loading") return null;
   if (status === "skip" || !props) { onDone(); return null; }
-  return <FormFlowView entry={props.slug} variant={props.variant} uid={userId} onDone={onDone} onRoute={(route) => router.push(`/${route}`)} />;
+  return <FormFlowView entry={props.slug} variant={props.variant} uid={userId} onDone={onDone} onRoute={(path) => router.push(path)} />;
 }
 ```
 
@@ -53,4 +53,16 @@ A uid in a URL can be forged. When a test or form relies on who the person is, h
 
 ## Expo Router
 
-Endings with a `ctaRoute`, or a custom-scheme address such as `myapp://tools/scan`, arrive in `onRoute` as `tools/scan`. Push it with `router.push`. Web addresses open in the system browser.
+Endings with a `ctaRoute`, or a custom-scheme address such as `myapp://tools/scan`, arrive in `onRoute` as an Expo Router path, `/tools/scan`; groups stay intact (`/(app)/listings/new`). Push it with `router.push(path)` (Expo Router: `onRoute={(r) => router.push(r)}`). Web addresses open in the system browser.
+
+## Two apps, one account
+
+`app_id` (the bundle id or Android package, from expo-application) is sent as an attribute, so `net.crossly.app` and `net.crossly.shop` each report their own. Target one app from a test or segment with `attrs.app_id`.
+
+## Custom domain
+
+Pass `baseUrl="https://forms.example.com"` (a verified custom domain, see the custom domains guide) to load the form from your own host; embeds and the WebView then never show formize.net.
+
+## Versions
+
+Developed against Expo SDK 58 (react-native 0.88, React 19.3); the peer ranges still accept older SDKs.

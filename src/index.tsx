@@ -5,11 +5,13 @@ import {
 } from "@formizeflow/react-native";
 import { attributesFrom } from "./attributes";
 import { defaultStorage, readExpoInfo } from "./expo";
+import { expoRoute } from "./route";
 
 export * from "@formizeflow/react-native";
 export { attributesFrom, type ExpoInfo } from "./attributes";
 export { readExpoInfo, defaultStorage } from "./expo";
-export const expoVersion = "0.1.0";
+export { expoRoute } from "./route";
+export const expoVersion = "0.2.0";
 
 const DEFAULT_BASE = "https://formize.net";
 type WithBase<T extends { baseUrl: string }> = Omit<T, "baseUrl"> & { baseUrl?: string };
@@ -35,10 +37,11 @@ export function FormFlowForm(props: FormFlowFormProps) {
   return <RNForm {...props} baseUrl={props.baseUrl ?? DEFAULT_BASE} attributes={attributes} />;
 }
 
-/** The React Native <FormFlowView entry onDone onRoute/>, with the same Expo defaults. */
+/** The React Native <FormFlowView entry onDone onRoute/>, with the same Expo defaults. onRoute receives an Expo Router path (`/(app)/listings/new`). */
 export function FormFlowView(props: FormFlowViewProps) {
   const attributes = useExpoAttrs(props);
-  return <RNView {...props} baseUrl={props.baseUrl ?? DEFAULT_BASE} attributes={attributes} />;
+  const { onRoute } = props;
+  return <RNView {...props} baseUrl={props.baseUrl ?? DEFAULT_BASE} attributes={attributes} onRoute={onRoute && ((r, e) => onRoute(expoRoute(r), e))} />;
 }
 
 /** useFormFlowOnboarding with AsyncStorage as the offline cache, formize.net as the default host and Expo's attributes. */
