@@ -47,6 +47,10 @@ import { FormFlowForm } from "@formizeflow/expo";
 
 Sent as `attrs.<key>`: `app_version`, `app_build`, `app_id`, `device_model`, `device_type` (phone, tablet, desktop, tv), `platform`, `os_version`, `locale`, `country`. Values you pass in `attributes` win. Set `autoAttributes={false}` to send only yours. `expoAttributes()` returns the same map for your own calls.
 
+## Options and ref
+
+Same as the React Native SDK: `startAt` (section id), `errorDisplay="host"` (errors reach `onError`), and on the ref of `FormFlowForm` and `FormFlowView`: `setAttributes(patch)` (`null` deletes a key, no reload) and `setColorScheme("light" | "dark" | "system")`, besides `restart`, `reload`, `goTo` and `skip`.
+
 ## Signed uids
 
 A uid in a URL can be forged. When a test or form relies on who the person is, have **your server** sign the uid with the workspace identity secret and pass `uidSignature`. Never sign inside the app.

@@ -1,7 +1,7 @@
-import React, { useMemo } from "react";
+import React, { forwardRef, useMemo } from "react";
 import {
   FormFlowForm as RNForm, FormFlowView as RNView, useFormFlowOnboarding as rnOnboarding,
-  type DecideOptions, type FormFlowFormProps as RNFormProps, type FormFlowViewProps as RNViewProps, type Storage,
+  type DecideOptions, type FormFlowFormProps as RNFormProps, type FormFlowHandle, type FormFlowViewProps as RNViewProps, type Storage,
 } from "@formizeflow/react-native";
 import { attributesFrom } from "./attributes";
 import { defaultStorage, readExpoInfo } from "./expo";
@@ -11,7 +11,7 @@ export * from "@formizeflow/react-native";
 export { attributesFrom, type ExpoInfo } from "./attributes";
 export { readExpoInfo, defaultStorage } from "./expo";
 export { expoRoute } from "./route";
-export const expoVersion = "0.2.0";
+export const expoVersion = "0.3.0";
 
 const DEFAULT_BASE = "https://formize.net";
 type WithBase<T extends { baseUrl: string }> = Omit<T, "baseUrl"> & { baseUrl?: string };
@@ -32,17 +32,17 @@ export type FormFlowFormProps = WithBase<RNFormProps>;
 export type FormFlowViewProps = WithBase<RNViewProps>;
 
 /** The React Native <FormFlowForm>, with formize.net as the default host and Expo's device and app details as attributes. */
-export function FormFlowForm(props: FormFlowFormProps) {
+export const FormFlowForm = forwardRef<FormFlowHandle, FormFlowFormProps>(function FormFlowForm(props, ref) {
   const attributes = useExpoAttrs(props);
-  return <RNForm {...props} baseUrl={props.baseUrl ?? DEFAULT_BASE} attributes={attributes} />;
-}
+  return <RNForm {...props} ref={ref} baseUrl={props.baseUrl ?? DEFAULT_BASE} attributes={attributes} />;
+});
 
 /** The React Native <FormFlowView entry onDone onRoute/>, with the same Expo defaults. onRoute receives an Expo Router path (`/(app)/listings/new`). */
-export function FormFlowView(props: FormFlowViewProps) {
+export const FormFlowView = forwardRef<FormFlowHandle, FormFlowViewProps>(function FormFlowView(props, ref) {
   const attributes = useExpoAttrs(props);
   const { onRoute } = props;
-  return <RNView {...props} baseUrl={props.baseUrl ?? DEFAULT_BASE} attributes={attributes} onRoute={onRoute && ((r, e) => onRoute(expoRoute(r), e))} />;
-}
+  return <RNView {...props} ref={ref} baseUrl={props.baseUrl ?? DEFAULT_BASE} attributes={attributes} onRoute={onRoute && ((r, e) => onRoute(expoRoute(r), e))} />;
+});
 
 /** useFormFlowOnboarding with AsyncStorage as the offline cache, formize.net as the default host and Expo's attributes. */
 export function useFormFlowOnboarding(o: DecideOptions & { baseUrl?: string; storage?: Storage; timeoutMs?: number; autoAttributes?: boolean }) {
