@@ -10,7 +10,7 @@ export * from "@formizeflow/react-native";
 export { attributesFrom, type ExpoInfo } from "./attributes";
 export { readExpoInfo, defaultStorage, expoAttributes, loadExpoModules, type DeviceInfo } from "./expo";
 export { expoRoute } from "./route";
-export const expoVersion = "0.4.0";
+export const expoVersion = "0.4.1";
 
 const DEFAULT_BASE = "https://formize.net";
 type WithBase<T extends { baseUrl: string }> = Omit<T, "baseUrl"> & { baseUrl?: string };

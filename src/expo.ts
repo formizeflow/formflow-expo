@@ -22,20 +22,23 @@ const get = <T>(f: () => T): T | undefined => { try { return f(); } catch { retu
 export function readExpoInfo(m: ExpoModules = loadExpoModules()): ExpoInfo {
   const { application: App, constants: C, device: D, localization: L } = m;
   const loc = get(() => L?.getLocales?.()[0]);
-  // in Expo Go the native app is Expo Go itself, so the app's own version and id come from app.json
-  const cfg = C?.default?.executionEnvironment === C?.ExecutionEnvironment?.StoreClient ? C?.default?.expoConfig : null;
-  const build = cfg ? (Platform.OS === "ios" ? cfg.ios?.buildNumber : cfg.android?.versionCode?.toString()) : App?.nativeBuildVersion;
-  const id = cfg ? (Platform.OS === "ios" ? cfg.ios?.bundleIdentifier : cfg.android?.package) : App?.applicationId;
+  // without expo-localization, Hermes's Intl reports the device locale; the country is its region subtag
+  const intl = loc ? undefined : get(() => Intl.DateTimeFormat().resolvedOptions().locale);
+  // expoConfig (app.json) is embedded in every build; in Expo Go it is the only source, as the native app is Expo Go itself
+  const cfg = C?.default?.expoConfig;
+  const expoGo = cfg != null && C?.default?.executionEnvironment === C?.ExecutionEnvironment?.StoreClient;
+  const native = (v: string | null | undefined, fromCfg: unknown) => (expoGo ? fromCfg : (v ?? fromCfg)) as string | undefined;
+  const ios = Platform.OS === "ios";
   return {
-    appVersion: cfg ? cfg.version : App?.nativeApplicationVersion,
-    buildVersion: build,
-    appId: id,
+    appVersion: native(App?.nativeApplicationVersion, cfg?.version),
+    buildVersion: native(App?.nativeBuildVersion, ios ? cfg?.ios?.buildNumber : cfg?.android?.versionCode?.toString()),
+    appId: native(App?.applicationId, ios ? cfg?.ios?.bundleIdentifier : cfg?.android?.package),
     deviceModel: D?.modelName,
     deviceType: D?.deviceType != null ? DEVICE_TYPES[D.deviceType] : undefined,
-    osName: D?.osName,
-    osVersion: D?.osVersion,
-    locale: loc?.languageTag,
-    region: loc?.regionCode,
+    osName: D?.osName ?? (ios ? "iOS" : Platform.OS === "android" ? "Android" : undefined),
+    osVersion: D?.osVersion ?? (D || Platform.Version == null ? undefined : String(Platform.Version)),
+    locale: loc?.languageTag ?? intl,
+    region: loc?.regionCode ?? intl?.match(/-([A-Z]{2}|\d{3})(?=-|$)/)?.[1],
   };
 }
 

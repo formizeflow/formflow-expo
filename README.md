@@ -22,9 +22,9 @@ That is the minimal install. Everything else is optional and used only when pres
 
 | Module | Used for | Without it |
 | --- | --- | --- |
-| `expo-application`, `expo-constants` | app version, build, app id | those attributes are left out |
-| `expo-device` | device model and type, OS | left out |
-| `expo-localization` | locale and country | left out (the JS locale is still sent) |
+| `expo-application` | the native app version, build and id | taken from app.json (`expo-constants`, part of every Expo app) |
+| `expo-device` | device model and type, OS | platform and OS version from React Native; model and type left out |
+| `expo-localization` | locale and country | taken from the device locale `Intl` reports |
 | `@react-native-async-storage/async-storage` | offline cache of onboarding decisions | decisions are cached in memory only |
 
 Or pass your own: `deviceInfo` (an object or a function returning attributes) replaces the Expo modules as the source of device attributes, and `storage` (`{ getItem, setItem, removeItem }`, async) replaces AsyncStorage in `useFormFlowOnboarding`. Both take precedence over the modules.

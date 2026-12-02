@@ -1,6 +1,6 @@
 {
   "name": "@formizeflow/expo",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "FormFlow forms in Expo apps, Expo Go included (onboarding, surveys, feedback, A/B tests).",
   "license": "MIT",
   "repository": {
