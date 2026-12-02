@@ -1,31 +1,25 @@
 import React, { forwardRef, useMemo } from "react";
 import {
-  FormFlowForm as RNForm, FormFlowView as RNView, useFormFlowOnboarding as rnOnboarding,
-  type DecideOptions, type FormFlowFormProps as RNFormProps, type FormFlowHandle, type FormFlowViewProps as RNViewProps, type Storage,
+  FormFlow as RNFormFlow, FormFlowForm as RNForm, FormFlowView as RNView, useFormFlowOnboarding as rnOnboarding,
+  type DecideOptions, type FormFlowFormProps as RNFormProps, type PrefetchOptions, type Scalar, type FormFlowHandle, type FormFlowViewProps as RNViewProps, type Storage,
 } from "@formizeflow/react-native";
-import { attributesFrom } from "./attributes";
-import { defaultStorage, readExpoInfo } from "./expo";
+import { defaultStorage, expoAttributes, type DeviceInfo } from "./expo";
 import { expoRoute } from "./route";
 
 export * from "@formizeflow/react-native";
 export { attributesFrom, type ExpoInfo } from "./attributes";
-export { readExpoInfo, defaultStorage } from "./expo";
+export { readExpoInfo, defaultStorage, expoAttributes, loadExpoModules, type DeviceInfo } from "./expo";
 export { expoRoute } from "./route";
-export const expoVersion = "0.3.0";
+export const expoVersion = "0.4.0";
 
 const DEFAULT_BASE = "https://formize.net";
 type WithBase<T extends { baseUrl: string }> = Omit<T, "baseUrl"> & { baseUrl?: string };
 
-/** Your attributes on top of what Expo reports (app version and build, device model and type, OS, locale, country), unless autoAttributes is false. */
-export function expoAttributes(own?: Record<string, string | number | boolean>, auto = true) {
-  if (!auto) return own ?? {};
-  try { return attributesFrom(readExpoInfo(), own); } catch { return own ?? {}; }
-}
-
-function useExpoAttrs(p: { attributes?: Record<string, string | number | boolean>; autoAttributes?: boolean }) {
+function useExpoAttrs(p: { attributes?: Record<string, Scalar>; autoAttributes?: boolean; deviceInfo?: DeviceInfo }) {
   const key = JSON.stringify(p.attributes ?? {});
+  const di = typeof p.deviceInfo === "function" ? undefined : JSON.stringify(p.deviceInfo ?? null); // a function is called on every load
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  return useMemo(() => expoAttributes(p.attributes, p.autoAttributes !== false), [key, p.autoAttributes]);
+  return useMemo(() => expoAttributes(p.attributes, p.autoAttributes !== false, p.deviceInfo), [key, p.autoAttributes, di, typeof p.deviceInfo === "function" ? p.deviceInfo : null]);
 }
 
 export type FormFlowFormProps = WithBase<RNFormProps>;
@@ -44,8 +38,13 @@ export const FormFlowView = forwardRef<FormFlowHandle, FormFlowViewProps>(functi
   return <RNView {...props} ref={ref} baseUrl={props.baseUrl ?? DEFAULT_BASE} attributes={attributes} onRoute={onRoute && ((r, e) => onRoute(expoRoute(r), e))} />;
 });
 
-/** useFormFlowOnboarding with AsyncStorage as the offline cache, formize.net as the default host and Expo's attributes. */
-export function useFormFlowOnboarding(o: DecideOptions & { baseUrl?: string; storage?: Storage; timeoutMs?: number; autoAttributes?: boolean }) {
+/** useFormFlowOnboarding with your `storage` (or AsyncStorage, when installed) as the offline cache, formize.net as the default host and Expo's attributes. */
+export function useFormFlowOnboarding(o: DecideOptions & { baseUrl?: string; storage?: Storage; timeoutMs?: number; autoAttributes?: boolean; deviceInfo?: DeviceInfo }) {
   const attributes = useExpoAttrs(o);
-  return rnOnboarding({ ...o, baseUrl: o.baseUrl ?? DEFAULT_BASE, storage: o.storage ?? defaultStorage, attributes });
+  return rnOnboarding({ ...o, baseUrl: o.baseUrl ?? DEFAULT_BASE, storage: o.storage ?? defaultStorage(), attributes });
 }
+
+/** FormFlow.prefetch(slug, opts?) with formize.net as the default host and Expo's attributes; see the React Native SDK. */
+export const FormFlow = {
+  prefetch: (slug: string, o: Partial<PrefetchOptions> = {}) => RNFormFlow.prefetch(slug, { ...o, baseUrl: o.baseUrl ?? DEFAULT_BASE, attributes: expoAttributes(o.attributes, o.autoAttributes !== false, o.deviceInfo) }),
+};

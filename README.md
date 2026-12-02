@@ -15,10 +15,21 @@ Everything else in the React Native SDK is re-exported unchanged.
 ## Install
 
 ```
-npx expo install @formizeflow/expo react-native-webview expo-application expo-constants expo-device expo-localization @react-native-async-storage/async-storage
+npx expo install @formizeflow/expo react-native-webview
 ```
 
-`npx expo install` picks the versions that match your Expo SDK. All of these modules ship in Expo Go.
+That is the minimal install. Everything else is optional and used only when present; add what you want with `npx expo install` (it picks the versions that match your Expo SDK, and all of them ship in Expo Go):
+
+| Module | Used for | Without it |
+| --- | --- | --- |
+| `expo-application`, `expo-constants` | app version, build, app id | those attributes are left out |
+| `expo-device` | device model and type, OS | left out |
+| `expo-localization` | locale and country | left out (the JS locale is still sent) |
+| `@react-native-async-storage/async-storage` | offline cache of onboarding decisions | decisions are cached in memory only |
+
+Or pass your own: `deviceInfo` (an object or a function returning attributes) replaces the Expo modules as the source of device attributes, and `storage` (`{ getItem, setItem, removeItem }`, async) replaces AsyncStorage in `useFormFlowOnboarding`. Both take precedence over the modules.
+
+The package ships compiled JavaScript and `.d.ts` files, so your own TypeScript settings never compile our source.
 
 ## Onboarding
 
@@ -40,7 +51,7 @@ export function Onboarding({ userId, onDone }: { userId: string; onDone: () => v
 ```tsx
 import { FormFlowForm } from "@formizeflow/expo";
 
-<FormFlowForm slug="feedback" uid={userId} onComplete={() => router.back()} style={{ flex: 1 }} />
+<FormFlowForm slug="feedback" uid={userId} onSubmit={() => router.back()} style={{ flex: 1 }} />
 ```
 
 ## Attributes
@@ -49,7 +60,7 @@ Sent as `attrs.<key>`: `app_version`, `app_build`, `app_id`, `device_model`, `de
 
 ## Options and ref
 
-Same as the React Native SDK: `startAt` (section id), `errorDisplay="host"` (errors reach `onError`), and on the ref of `FormFlowForm` and `FormFlowView`: `setAttributes(patch)` (`null` deletes a key, no reload) and `setColorScheme("light" | "dark" | "system")`, besides `restart`, `reload`, `goTo` and `skip`.
+Same as the React Native SDK: `onSubmit` (`onComplete` is a deprecated alias), `loader`, `hideHeader`, `hideFooter`, `transparent`, `padding`, `maxWidth`, `startAt` (section id), `errorDisplay="host"` (errors reach `onError`), and on the ref of `FormFlowForm` and `FormFlowView`: `setAttributes(patch)` (`null` deletes a key, no reload) and `setColorScheme("light" | "dark" | "system")`, besides `restart`, `reload`, `retry`, `goTo` and `skip`.
 
 ## Signed uids
 
@@ -70,3 +81,7 @@ Pass `baseUrl="https://forms.example.com"` (a verified custom domain, see the cu
 ## Versions
 
 Developed against Expo SDK 58 (react-native 0.88, React 19.3); the peer ranges still accept older SDKs.
+
+## Ready time, prefetch and timeout
+
+`onReady({ ms, from })` reports how long the form took (`from` is `"mount"` or `"prefetch"`). `FormFlow.prefetch("slug", opts?)` warms a form before its screen opens (host and Expo attributes are filled in like on the components); render `<FormFlowPrefetchHost />` once near the root so the form loads off screen and a matching `FormFlowForm` adopts it. If a form is not ready within `loadTimeoutMs` (default 10000), `onError({ code: "load_timeout" })` fires and a retry button appears; `ref.retry()` does the same from code. Details: the React Native README.
