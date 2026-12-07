@@ -28,14 +28,14 @@ export type FormFlowViewProps = WithBase<RNViewProps>;
 /** The React Native <FormFlowForm>, with formize.net as the default host and Expo's device and app details as attributes. */
 export const FormFlowForm = forwardRef<FormFlowHandle, FormFlowFormProps>(function FormFlowForm(props, ref) {
   const attributes = useExpoAttrs(props);
-  return <RNForm {...props} ref={ref} baseUrl={props.baseUrl ?? DEFAULT_BASE} attributes={attributes} />;
+  return <RNForm sdk="expo" {...props} ref={ref} baseUrl={props.baseUrl ?? DEFAULT_BASE} attributes={attributes} />;
 });
 
 /** The React Native <FormFlowView entry onDone onRoute/>, with the same Expo defaults. onRoute receives an Expo Router path (`/(app)/listings/new`). */
 export const FormFlowView = forwardRef<FormFlowHandle, FormFlowViewProps>(function FormFlowView(props, ref) {
   const attributes = useExpoAttrs(props);
   const { onRoute } = props;
-  return <RNView {...props} ref={ref} baseUrl={props.baseUrl ?? DEFAULT_BASE} attributes={attributes} onRoute={onRoute && ((r, e) => onRoute(expoRoute(r), e))} />;
+  return <RNView sdk="expo" {...props} ref={ref} baseUrl={props.baseUrl ?? DEFAULT_BASE} attributes={attributes} onRoute={onRoute && ((r, e) => onRoute(expoRoute(r), e))} />;
 });
 
 /** useFormFlowOnboarding with your `storage` (or AsyncStorage, when installed) as the offline cache, formize.net as the default host and Expo's attributes. */

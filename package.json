@@ -1,6 +1,6 @@
 {
   "name": "@formizeflow/expo",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "FormFlow forms in Expo apps, Expo Go included (onboarding, surveys, feedback, A/B tests).",
   "license": "MIT",
   "repository": {
@@ -35,7 +35,7 @@
     "ab-testing"
   ],
   "dependencies": {
-    "@formizeflow/react-native": "^0.5.0"
+    "@formizeflow/react-native": "^0.5.1"
   },
   "peerDependencies": {
     "@react-native-async-storage/async-storage": ">=1.21",
